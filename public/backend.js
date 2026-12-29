@@ -1,7 +1,11 @@
 // Conexión con Supabase: sesión, datos en vivo, fotos y cuentas.
 window.backend = (() => {
   const { url, key } = window.VENTAS_CONFIG || {}, ready = !!(url && key);
-  const sb = ready ? supabase.createClient(url, key, { auth: { storageKey: 'food-sesion' } }) : null;
+  const KEY = 'food-sesion'; let token = ''; try { token = localStorage.getItem(KEY) || '' } catch {}
+  // Food tiene sus propios usuarios: la sesión viaja en x-food-token y la base de datos decide qué permite.
+  const connect = () => supabase.createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }, global: { headers: token ? { 'x-food-token': token } : {} } });
+  let sb = ready ? connect() : null;
+  const keep = t => { token = t; try { t ? localStorage.setItem(KEY, t) : localStorage.removeItem(KEY) } catch {} sb = connect() };
   const fail = e => {
     if (e?.say) throw e;
     const code = e?.code || '', st = e?.status;
@@ -10,36 +14,32 @@ window.backend = (() => {
     throw { code: 'unavailable' };
   };
   const ok = async q => { let r; try { r = await q } catch (e) { fail(e) } if (r.error) fail({ code: r.error.code, status: r.status }); return r.data };
-  const email = u => u.includes('@') ? u.trim() : u.trim().toLowerCase() + '@food.usuarios.invalid';
-  // ---- sesión
+  // Funciones que responden { error } con un mensaje para la persona.
+  const call = async (name, args) => { const d = await ok(sb.rpc(name, args)); if (d?.error) throw { say: d.error }; return d };
+  // ---- sesión y cuentas
+  let onOut = () => {};
   const auth = {
-    async session() { const { data } = await sb.auth.getSession(); return data.session?.user.id || null },
-    async signIn(user, password) {
-      const { error } = await sb.auth.signInWithPassword({ email: email(user), password });
-      if (error) throw { say: error.status === 429 ? 'Demasiados intentos. Espera unos minutos.' : error.code === 'invalid_credentials' ? 'El usuario o la contraseña no coinciden.' : 'No se pudo entrar. Revisa tu conexión e intenta de nuevo.' };
-    },
-    async signOut() { await sb.auth.signOut({ scope: 'local' }) },
-    async password(password) {
-      const { error } = await sb.auth.updateUser({ password });
-      if (error) throw { say: error.code === 'same_password' ? 'Escribe una contraseña distinta a la actual.' : 'No se pudo cambiar. Usa al menos 8 caracteres, o sal y vuelve a entrar.' };
-    },
-    onOut(f) { sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT') f() }) }
+    async session() { if (!token) return null; const id = await ok(sb.rpc('food_yo')); if (!id) keep(''); return id },
+    async signIn(p_username, p_clave) { keep((await call('food_entrar', { p_username, p_clave })).token) },
+    async activate(p_codigo, p_name, p_username, p_clave) { keep((await call('food_activar', { p_codigo, p_name, p_username, p_clave })).token) },
+    async password(p_actual, p_nueva) { keep((await call('food_mi_clave', { p_actual, p_nueva })).token) },
+    async signOut() { try { await sb.rpc('food_salir') } finally { keep(''); onOut() } },
+    onOut(f) { onOut = f }
   };
-  const cover = async () => { const { data } = await sb.rpc('food_portada'); return data || {} };
-  const team = async body => {
-    const { data, error } = await sb.functions.invoke('food-cuentas', { body });
-    if (error) { let m; try { m = (await error.context.json()).error } catch {} throw { say: typeof m === 'string' ? m : 'No se pudo conectar para guardar la cuenta. Intenta de nuevo.' } }
-    await sync('profiles'); return data;
+  const cover = async () => (await sb.rpc('food_portada')).data || {};
+  const team = {
+    async create(p_name, p_username, p_clave, p_role) { await call('food_crear_usuario', { p_name, p_username, p_clave, p_role }); await sync('users') },
+    password: (p_id, p_clave) => call('food_cambiar_clave', { p_id, p_clave })
   };
   // ---- tablas en vivo: nada se borra, así que basta pedir lo cambiado desde la última vez
   const T = {
-    profiles: { sel: 'id,name,username,role,active,owner,updated_at', map: r => ({ name: r.name, username: r.username, role: r.role, active: r.active, owner: r.owner }) },
+    users: { sel: 'id,name,username,role,active,owner,updated_at', map: r => ({ name: r.name, username: r.username, role: r.role, active: r.active, owner: r.owner }) },
     business: { sel: '*', map: ({ id, updated_at, ...r }) => r },
     products: { sel: '*,cst:food_product_costs(cost)', map: r => ({ name: r.name, price: r.price, image: r.image, off: r.off, ...(r.cst && { cost: r.cst.cost }) }) },
     clients: { sel: '*', map: r => ({ name: r.name, phone: r.phone, note: r.note, off: r.off }) },
     moves: { sel: '*,cst:food_move_costs(cost,complete)', map: r => ({ k: r.kind, c: r.client_id || '', items: r.items, v: r.amount, s: r.status || '', d: r.day, m: r.method, n: r.note, by: r.created_by || '', t: Date.parse(r.created_at), x: r.voided, ...(r.cst && { cost: r.cst.cost, full: r.cst.complete }) }) }
   };
-  const live = {}; let channel;
+  const live = {}; let started = false;
   const sync = t => { const L = live[t]; if (!L) return Promise.resolve(); if (L.busy) { L.again = true; return L.busy }
     return L.busy = (async () => { do { L.again = false; const since = L.last && new Date(Date.parse(L.last) - 30000).toISOString(); let n = 0, changed = !L.loaded;
       for (;;) { let q = sb.from('food_' + t).select(T[t].sel).order('updated_at').order('id').range(n, n + 999); if (since) q = q.gte('updated_at', since);
@@ -47,11 +47,11 @@ window.backend = (() => {
         n += rows.length; if (rows.length < 1000) break }
       L.loaded = true; L.state(true); if (changed) L.next(L.map) } while (L.again) })().catch(() => { L.state(false) }).finally(() => { L.busy = null }) };
   const syncAll = () => Promise.all(Object.keys(live).map(sync));
-  const timers = {}, soon = t => { clearTimeout(timers[t]); timers[t] = setTimeout(() => sync(t), 120) };
   // Llama a next(Map) en cada cambio y a state(bool) según haya o no conexión.
   function watch(t, next, state) { live[t] = { map: new Map, seen: new Map, next, state }; sync(t);
-    if (!channel) { channel = sb.channel('food'); for (const k in T) channel.on('postgres_changes', { event: '*', schema: 'public', table: 'food_' + k }, () => soon(k)); channel.subscribe(s => { if (s === 'SUBSCRIBED') syncAll() });
-      setInterval(() => { if (!document.hidden) syncAll() }, 45000); document.addEventListener('visibilitychange', () => { if (!document.hidden) syncAll() }); addEventListener('online', syncAll) }
+    if (!started) { started = true; const tick = () => { if (!document.hidden) syncAll() };
+      setInterval(tick, 12000); document.addEventListener('visibilitychange', tick); addEventListener('online', tick);
+      setInterval(async () => { if (document.hidden) return; try { if (!await auth.session()) onOut() } catch {} }, 120000) }
     return () => { delete live[t] } }
   // ---- guardar
   const after = async (t, q) => { const r = await ok(q); await sync(t); return r };
@@ -67,8 +67,11 @@ window.backend = (() => {
   };
   // ---- fotos
   const photos = {
-    async upload(blob) { const id = crypto.randomUUID(); const { error } = await sb.storage.from('food_fotos').upload(id, blob, { contentType: 'image/jpeg', cacheControl: '31536000' }); if (error) throw { say: 'No se pudo subir la foto. Intenta de nuevo.' }; return id },
-    remove(id) { sb.storage.from('food_fotos').remove([id]).catch(() => {}) },
+    async upload(blob) {
+      let r, d; try { r = await fetch(url + '/functions/v1/food-fotos', { method: 'POST', body: blob, headers: { apikey: key, 'x-food-token': token, 'content-type': 'image/jpeg' } }); d = await r.json() } catch { throw { say: 'No se pudo subir la foto. Revisa tu conexión e intenta de nuevo.' } }
+      if (!r.ok || !d.id) throw { say: typeof d.error === 'string' ? d.error : 'No se pudo subir la foto. Intenta de nuevo.' }; return d.id
+    },
+    remove(id) { fetch(url + '/functions/v1/food-fotos?id=' + encodeURIComponent(id), { method: 'DELETE', headers: { apikey: key, 'x-food-token': token } }).catch(() => {}) },
     url: id => url + '/storage/v1/object/public/food_fotos/' + id
   };
   return { ready, auth, cover, team, watch, save, photos };
