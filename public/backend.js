@@ -36,7 +36,7 @@ window.backend = (() => {
     users: { sel: 'id,name,username,role,active,owner,updated_at', map: r => ({ name: r.name, username: r.username, role: r.role, active: r.active, owner: r.owner }) },
     business: { sel: '*', map: ({ id, updated_at, ...r }) => r },
     products: { sel: '*,cst:food_product_costs(cost)', map: r => ({ name: r.name, price: r.price, image: r.image, off: r.off, ...(r.cst && { cost: r.cst.cost }) }) },
-    clients: { sel: '*', map: r => ({ name: r.name, phone: r.phone, note: r.note, off: r.off }) },
+    clients: { sel: '*', map: r => ({ name: r.name, phone: r.phone, note: r.note, off: r.off, lim: r.debt_limit }) },
     moves: { sel: '*,cst:food_move_costs(cost,complete)', map: r => ({ k: r.kind, c: r.client_id || '', items: r.items, v: r.amount, s: r.status || '', d: r.day, m: r.method, n: r.note, by: r.created_by || '', t: Date.parse(r.created_at), x: r.voided, ...(r.cst && { cost: r.cst.cost, full: r.cst.complete }) }) }
   };
   const live = {}; let started = false;

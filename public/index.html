@@ -44,7 +44,7 @@ label{display:block;font-weight:600;font-size:15px}label>input,label>select,labe
 .ticket{background:var(--paper);padding:20px 18px 30px;filter:drop-shadow(0 3px 9px #0003);display:grid;gap:14px;clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),95% 100%,90% calc(100% - 10px),85% 100%,80% calc(100% - 10px),75% 100%,70% calc(100% - 10px),65% 100%,60% calc(100% - 10px),55% 100%,50% calc(100% - 10px),45% 100%,40% calc(100% - 10px),35% 100%,30% calc(100% - 10px),25% 100%,20% calc(100% - 10px),15% 100%,10% calc(100% - 10px),5% 100%,0 calc(100% - 10px));border:1px solid var(--line)}
 .item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding-block:10px;border-bottom:1px dashed var(--line)}.item>span{text-align:right;font-weight:700}
 .step{display:flex;align-items:center;gap:4px}.step button{width:44px;padding:0;font-size:22px}.step b{min-width:32px;text-align:center}.item label{display:flex;align-items:center;gap:8px;font-size:15px}.item label input{width:92px;margin:0}
-.tile{position:relative}.qty{position:absolute;top:8px;right:8px;min-width:34px;height:34px;padding:0 8px;border-radius:17px;display:grid;place-items:center;background:#bd1f10;color:#fff;font-weight:700}
+.tile{position:relative}.alert{padding:12px 14px;border-radius:12px;font-weight:600;background:#ffe08a;color:#2a1710}.alert.over{background:#bd1f10;color:#fff}.qty{position:absolute;top:8px;right:8px;min-width:34px;height:34px;padding:0 8px;border-radius:17px;display:grid;place-items:center;background:#bd1f10;color:#fff;font-weight:700}
 .item input{text-align:right}
 .total{display:flex;justify-content:space-between;align-items:baseline;font:400 30px "Lilita One",Figtree,sans-serif}
 fieldset{border:0;padding:0;margin:0}legend{font-weight:600;font-size:15px;padding:0;margin-bottom:4px}
@@ -82,9 +82,10 @@ dialog{width:min(480px,calc(100vw - 24px));max-height:90dvh;overflow:auto;border
  <fieldset><legend>¿Cómo queda?</legend><div class="two three"><label><input type="radio" name="st" id="st-paid" value="paid" checked><span>Paga todo</span></label><label><input type="radio" name="st" id="st-part" value="part"><span>Paga otro valor</span></label><label class="d"><input type="radio" name="st" id="st-debt" value="debt"><span id="debtlab">Queda debiendo</span></label></div></fieldset>
  <div id="partbox" hidden><label>¿Cuánto paga ahora?<input id="spart" inputmode="decimal" placeholder="1.00"></label><p class="mute">Si paga menos, el resto queda como deuda. Si paga más, queda a su favor.</p></div>
  <div><label for="cli" id="clilab">Cliente (opcional si paga todo)</label><input id="cli" placeholder="Escribe el nombre" style="margin-top:4px"><div class="sug" id="sug"></div></div>
- <p id="srest" role="status" style="font-weight:700"></p>
+ <p id="srest" role="status" style="font-weight:700"></p><button type="button" id="sresto" hidden></button>
  <label>Fecha de compra<input type="date" id="sdate" required></label>
  <label>Nota (opcional)<input id="snote" maxlength="200"></label>
+ <p class="alert" id="slim" role="alert" hidden></p>
  <p class="err" id="serr" role="alert"></p><button class="main" id="ssave">Guardar venta</button></form></div></div>
  <button class="main" id="jump" hidden></button></section>
 <section id="v-cuentas" hidden><div id="clist"><div class="row between"><h2>Cuentas de clientes</h2><button class="main" data-open="client">Agregar cliente</button></div>
@@ -101,6 +102,7 @@ dialog{width:min(480px,calc(100vw - 24px));max-height:90dvh;overflow:auto;border
  <div><label for="b-color">Color principal</label><div class="row" style="margin-top:4px"><div class="sw" id="sw"></div><input type="color" id="b-color" value="#ffc21a"></div></div>
  <label>Teléfono<input id="b-phone" maxlength="30" inputmode="tel"></label><label>Dirección<input id="b-addr" maxlength="120"></label>
  <div class="two" style="gap:12px"><div><label for="b-cur">Moneda</label><input id="b-cur" maxlength="4" style="position:static;opacity:1;height:auto;margin-top:4px"></div><div><label for="b-cc">Código de país (WhatsApp)</label><input id="b-cc" maxlength="4" inputmode="numeric" style="position:static;opacity:1;height:auto;margin-top:4px"></div></div>
+ <div id="limbox" hidden><label>Límite de deuda por cliente (opcional)<input id="b-lim" inputmode="decimal" placeholder="20.00"></label><p class="mute">Al vender verás un aviso cuando la deuda del cliente llegue al 80 % de este valor, y otro si lo supera. En la ficha de cada cliente puedes poner un límite distinto.</p></div>
  <label>Mensaje al final del estado de cuenta<textarea id="b-foot" maxlength="200" rows="2"></textarea></label><p class="err" id="berr" role="alert"></p><button class="main">Guardar cambios</button></form>
  <div class="stackv"><div class="row between"><h3>Cuentas del equipo</h3><button data-open="account">Crear cuenta</button></div><div id="team"></div><h3 style="margin-top:16px">Respaldo</h3><p class="mute">Descarga todas las ventas y abonos en un archivo que abre en Excel.</p><button data-act="backup" id="bk">Descargar respaldo</button></div></div></section>
 </main>
