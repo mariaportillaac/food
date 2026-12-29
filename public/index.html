@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ventas y abonos</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Lilita+One&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1310);--ink:light-dark(#2a1710,#fbeee4);--soft:light-dark(#fff3d6,#2b1e18);--line:light-dark(#e6d5bf,#4a362b);--mute:light-dark(#6e5648,#c9b1a1);--debt:light-dark(#bd1f10,#ff8d7c);--paper:light-dark(#fffdf8,#33251e);--brand:#ffc21a;--on:#2a1710}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-padding:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{font-family:"Lilita One",Figtree,sans-serif;font-weight:400;line-height:1.08;margin:0}
+h1{font-size:clamp(26px,5vw,40px);overflow-wrap:anywhere}h2{font-size:clamp(25px,4vw,34px)}h3{font-size:20px}p{margin:0}
+.wrap{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+header{background:var(--brand);color:var(--on)}
+header .wrap{display:flex;align-items:center;gap:14px;padding-block:16px}
+header img,.ini{width:66px;height:66px;flex:none;border-radius:50%;object-fit:cover}.ini{display:grid;place-items:center;background:var(--on);color:var(--brand);font:400 34px "Lilita One",Figtree,sans-serif}
+#cv{display:block;margin:auto;width:280px;max-width:100%;border-radius:50%;touch-action:none;cursor:grab;border:2px solid var(--line);background:#fff}#zoom{accent-color:var(--ink);padding:0}#lprev{width:66px;height:66px;border-radius:50%}
+header p{font-size:15px}
+nav{position:fixed;inset:auto 0 0;z-index:5;background:var(--ink);color:var(--bg);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0)}
+nav button{flex:1;max-width:170px;min-height:60px;padding:8px 2px;border:0;border-radius:0;background:none;color:inherit;font-size:14px}
+nav button[aria-current=page]{background:var(--brand);color:var(--on)}
+main{padding-block:22px 40px}
+button,input,select,textarea{font:inherit;color:inherit}
+button,.btn{min-height:44px;padding:8px 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:inherit}
+.main{background:var(--brand);color:var(--on);border-color:var(--brand)}
+nav button,.main{font-weight:700}button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid light-dark(#1557c0,#9cc4ff);outline-offset:2px}
+input,select,textarea{width:100%;min-height:46px;padding:9px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg)}
+input[type=color]{width:64px;padding:4px}input[type=file]{padding:8px}
+label{display:block;font-weight:600;font-size:15px}label>input,label>select,label>textarea{margin-top:4px;font-weight:400;font-size:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.between{justify-content:space-between}.row>.grow{flex:1 1 180px}
+.stackv{display:grid;gap:14px}.mute{color:var(--mute);font-size:15px}.debt{color:var(--debt)}
+.sale{display:grid;gap:24px;grid-template-columns:minmax(0,1fr) minmax(0,370px);align-items:start;margin-top:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px}
+.tile{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:0;gap:0;overflow:hidden;text-align:left;border-radius:16px;position:relative;background:var(--soft);border-width:3px;border-color:transparent}
+.tile img,.tile .ph{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}.tile .ph,.ph{display:grid;place-items:center;background:var(--line);font:400 54px "Lilita One",Figtree,sans-serif}.tile .ph{padding:0}
+.tile div{padding:9px 11px 12px;line-height:1.25;overflow-wrap:anywhere}.tile b{display:block;font:400 21px "Lilita One",Figtree,sans-serif;margin-top:3px}
+.tile[aria-pressed=true]{border-color:var(--ink)}
+.tile[aria-pressed=true]::after{content:"Elegido";position:absolute;top:8px;right:8px;background:var(--ink);color:var(--bg);padding:2px 10px;border-radius:99px;font-size:14px}
+.off{opacity:.55}
+.ticket{background:var(--paper);padding:20px 18px 30px;filter:drop-shadow(0 3px 9px #0003);display:grid;gap:14px;clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),95% 100%,90% calc(100% - 10px),85% 100%,80% calc(100% - 10px),75% 100%,70% calc(100% - 10px),65% 100%,60% calc(100% - 10px),55% 100%,50% calc(100% - 10px),45% 100%,40% calc(100% - 10px),35% 100%,30% calc(100% - 10px),25% 100%,20% calc(100% - 10px),15% 100%,10% calc(100% - 10px),5% 100%,0 calc(100% - 10px));border:1px solid var(--line)}
+.item{display:grid;grid-template-columns:minmax(0,1fr) 96px 44px;gap:8px;align-items:center;padding-block:5px;border-bottom:1px dashed var(--line)}
+.item button{padding:0;font-size:22px;border:0;background:none}.item input{text-align:right}
+.total{display:flex;justify-content:space-between;align-items:baseline;font:400 30px "Lilita One",Figtree,sans-serif}
+fieldset{border:0;padding:0;margin:0}legend{font-weight:600;font-size:15px;padding:0;margin-bottom:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two label{position:relative}
+.two input{position:absolute;opacity:0;inset:0;margin:0;height:100%}
+.two span{display:grid;place-items:center;text-align:center;min-height:52px;padding:6px;border:2px solid var(--line);border-radius:12px}
+.two input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}.two .d input:checked+span{background:#bd1f10;border-color:#bd1f10;color:#fff}
+.two input:focus-visible+span{outline:3px solid light-dark(#1557c0,#9cc4ff);outline-offset:2px}
+.sug{display:grid;gap:4px;margin-top:6px}.sug button{justify-content:space-between;text-align:left}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--soft);border-radius:18px;margin-block:16px}
+.sum div{padding:16px clamp(10px,2vw,22px);font-size:15px}.sum b{display:block;font:400 clamp(20px,4.6vw,36px)/1.15 "Lilita One",Figtree,sans-serif}
+.list{margin-top:14px}
+.li{display:flex;width:100%;justify-content:space-between;align-items:center;gap:14px;text-align:left;padding:13px 4px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;font-weight:400}
+.li>span:first-child{overflow-wrap:anywhere}.li>span:last-child{text-align:right;flex:none}.li b{display:block;font-size:17px}.li small{font-size:14px;color:var(--mute);display:block}.void b{text-decoration:line-through;opacity:.6}
+.empty{background:var(--soft);border-radius:20px;padding:30px 22px;text-align:center;display:grid;gap:12px;justify-items:center;grid-column:1/-1}
+.hero{background:var(--soft);border-radius:20px;padding:22px;margin-block:14px}.hero .big{font:400 clamp(40px,9vw,64px)/1.05 "Lilita One",Figtree,sans-serif}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px;align-items:start}
+.sw{display:flex;gap:8px;flex-wrap:wrap}.sw button{width:44px;padding:0;border-radius:50%}
+dialog{width:min(480px,calc(100vw - 24px));max-height:90dvh;overflow:auto;border:0;border-radius:20px;padding:22px;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0009}
+#toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:9;background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:12px;width:max-content;max-width:calc(100vw - 32px);font-weight:600}
+#me{background:none;border-color:currentColor;flex:none;padding-inline:12px}
+#banner{background:#bd1f10;color:#fff}#banner p{padding-block:10px}.err{color:var(--debt);font-weight:600}
+#jump{position:fixed;right:16px;bottom:76px;z-index:4;box-shadow:0 3px 12px #0005}
+@media(max-width:820px){.sale,.cols{grid-template-columns:minmax(0,1fr)}}@media(min-width:821px){#jump{display:none}.ticketbox{position:sticky;top:14px}}
+@media(max-width:400px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}nav button{font-size:13px}}
+</style></head><body>
+<header><div class="wrap"><span id="logo" style="display:contents"></span><div style="flex:1"><h1 id="bname">Mi negocio</h1><p id="bsub"></p></div><button id="me" data-open="me" hidden>Mi cuenta</button></div></header>
+<div id="banner" role="alert" hidden><p class="wrap"></p></div>
+<main class="wrap">
+<section id="gate"><p class="mute">Abriendo tu negocio…</p></section>
+<section id="v-vender" hidden><h2>¿Qué se vendió?</h2>
+ <div class="sale"><div><input id="qprod" type="search" placeholder="Buscar producto" aria-label="Buscar producto" style="margin-bottom:14px"><div class="grid" id="grid"></div></div>
+ <div class="ticketbox"><form class="ticket" id="ticket" autocomplete="off"><h3>Venta</h3><div id="items"></div>
+ <div class="total"><span>Total</span><span id="total"></span></div>
+ <fieldset><legend>¿Cómo queda?</legend><div class="two"><label><input type="radio" name="st" id="st-paid" value="paid" checked><span>Paga ahora</span></label><label class="d"><input type="radio" name="st" id="st-debt" value="debt"><span>Queda debiendo</span></label></div></fieldset>
+ <div><label for="cli" id="clilab">Cliente (opcional si paga)</label><input id="cli" placeholder="Escribe el nombre" style="margin-top:4px"><div class="sug" id="sug"></div></div>
+ <label>Fecha de compra<input type="date" id="sdate" required></label>
+ <label>Nota (opcional)<input id="snote" maxlength="200"></label>
+ <p class="err" id="serr" role="alert"></p><button class="main" id="ssave">Guardar venta</button></form></div></div>
+ <button class="main" id="jump" hidden></button></section>
+<section id="v-cuentas" hidden><div id="clist"><div class="row between"><h2>Cuentas de clientes</h2><button class="main" data-open="client">Agregar cliente</button></div>
+ <div class="sum" id="csum"></div><div class="row"><input class="grow" style="width:auto" id="qcli" type="search" placeholder="Buscar cliente" aria-label="Buscar cliente"><select id="fcli" aria-label="Mostrar" style="width:auto"><option value="all">Todos</option><option value="debt">Solo con deuda</option><option value="off">Archivados</option></select></div><div class="list" id="crows"></div></div>
+ <div id="cdet" hidden><button data-act="back">Volver a clientes</button><div class="hero" id="chero"></div>
+ <div class="row"><label class="grow">Desde<input type="date" id="from"></label><label class="grow">Hasta<input type="date" id="to"></label></div><div class="list" id="srows"></div></div></section>
+<section id="v-ventas" hidden><div class="two" id="vmode" style="max-width:460px;margin-bottom:18px"><label><input type="radio" name="vm" id="vm-list" value="list" checked><span>Movimientos</span></label><label><input type="radio" name="vm" id="vm-rep" value="rep"><span>Reporte mensual</span></label></div>
+<div id="rep" hidden><div class="row between"><h2 id="rtitle"></h2><button data-act="repcsv" id="rcsv">Descargar reporte</button></div><div class="row" style="margin-top:14px"><button data-mon="-1" aria-label="Mes anterior">‹</button><select id="rmon" aria-label="Mes" style="width:auto"></select><button data-mon="1" aria-label="Mes siguiente">›</button></div><div id="rbody"></div></div>
+<div id="movs"><h2>Movimientos</h2><div class="row" style="margin-top:14px"><label class="grow">Desde<input type="date" id="mfrom"></label><label class="grow">Hasta<input type="date" id="mto"></label></div><div class="sum" id="msum"></div><div class="list" id="mrows"></div></div></section>
+<section id="v-productos" hidden><div class="row between"><h2>Productos</h2><button class="main" data-open="product">Agregar producto</button></div><div class="grid" id="pgrid" style="margin-top:16px"></div></section>
+<section id="v-negocio" hidden><h2>Tu negocio</h2><div class="cols" style="margin-top:18px">
+ <form id="biz" class="stackv"><h3>Personalizar</h3><label>Nombre del negocio<input id="b-name" maxlength="60" required></label><label>Frase o descripción<input id="b-sub" maxlength="90"></label>
+ <div id="logolab"><label>Logo<input type="file" id="b-logo" accept="image/*"></label><div class="row" style="margin-top:8px"><img id="lprev" alt="Vista previa del logo" hidden><button type="button" data-act="nologo" id="nologo" hidden>Quitar logo</button></div></div>
+ <div><label for="b-color">Color principal</label><div class="row" style="margin-top:4px"><div class="sw" id="sw"></div><input type="color" id="b-color" value="#ffc21a"></div></div>
+ <label>Teléfono<input id="b-phone" maxlength="30" inputmode="tel"></label><label>Dirección<input id="b-addr" maxlength="120"></label>
+ <div class="two" style="gap:12px"><div><label for="b-cur">Moneda</label><input id="b-cur" maxlength="4" style="position:static;opacity:1;height:auto;margin-top:4px"></div><div><label for="b-cc">Código de país (WhatsApp)</label><input id="b-cc" maxlength="4" inputmode="numeric" style="position:static;opacity:1;height:auto;margin-top:4px"></div></div>
+ <label>Mensaje al final del estado de cuenta<textarea id="b-foot" maxlength="200" rows="2"></textarea></label><p class="err" id="berr" role="alert"></p><button class="main">Guardar cambios</button></form>
+ <div class="stackv"><div class="row between"><h3>Cuentas del equipo</h3><button data-open="account">Crear cuenta</button></div><div id="team"></div><h3 style="margin-top:16px">Respaldo</h3><p class="mute">Descarga todas las ventas y abonos en un archivo que abre en Excel.</p><button data-act="backup" id="bk">Descargar respaldo</button></div></div></section>
+</main>
+<nav id="nav" hidden aria-label="Secciones"></nav>
+<dialog id="dlg"><form id="dform" class="stackv" autocomplete="off"></form></dialog>
+<dialog id="crop" aria-labelledby="croph"><div class="stackv"><h2 id="croph">Ajusta tu logo</h2><p class="mute">Arrastra la imagen y usa el tamaño para que quede bien dentro del círculo.</p><canvas id="cv" width="560" height="560" tabindex="0" aria-label="Logo dentro del círculo. Muévelo con las flechas."></canvas><label>Tamaño<input type="range" id="zoom" min="0" max="100" value="0"></label><div class="row"><button class="main grow" data-act="cropok">Usar este logo</button><button data-act="cropno">Cancelar</button></div></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="vendor/supabase.js"></script>
+<script src="config.js"></script>
+<script src="backend.js"></script>
+<script type="module" src="app.js"></script>
+</body></html>
