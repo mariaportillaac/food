@@ -46,7 +46,7 @@ label{display:block;font-weight:600;font-size:15px}label>input,label>select,labe
 .item button{padding:0;font-size:22px;border:0;background:none}.item input{text-align:right}
 .total{display:flex;justify-content:space-between;align-items:baseline;font:400 30px "Lilita One",Figtree,sans-serif}
 fieldset{border:0;padding:0;margin:0}legend{font-weight:600;font-size:15px;padding:0;margin-bottom:4px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two label{position:relative}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two label{position:relative}.three{grid-template-columns:repeat(3,1fr)}.three span{height:100%}
 .two input{position:absolute;opacity:0;inset:0;margin:0;height:100%}
 .two span{display:grid;place-items:center;text-align:center;min-height:52px;padding:6px;border:2px solid var(--line);border-radius:12px}
 .two input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}.two .d input:checked+span{background:#bd1f10;border-color:#bd1f10;color:#fff}
@@ -77,8 +77,9 @@ dialog{width:min(480px,calc(100vw - 24px));max-height:90dvh;overflow:auto;border
  <div class="sale"><div><input id="qprod" type="search" placeholder="Buscar producto" aria-label="Buscar producto" style="margin-bottom:14px"><div class="grid" id="grid"></div></div>
  <div class="ticketbox"><form class="ticket" id="ticket" autocomplete="off"><h3>Venta</h3><div id="items"></div>
  <div class="total"><span>Total</span><span id="total"></span></div>
- <fieldset><legend>¿Cómo queda?</legend><div class="two"><label><input type="radio" name="st" id="st-paid" value="paid" checked><span>Paga ahora</span></label><label class="d"><input type="radio" name="st" id="st-debt" value="debt"><span>Queda debiendo</span></label></div></fieldset>
- <div><label for="cli" id="clilab">Cliente (opcional si paga)</label><input id="cli" placeholder="Escribe el nombre" style="margin-top:4px"><div class="sug" id="sug"></div></div>
+ <fieldset><legend>¿Cómo queda?</legend><div class="two three"><label><input type="radio" name="st" id="st-paid" value="paid" checked><span>Paga todo</span></label><label><input type="radio" name="st" id="st-part" value="part"><span>Paga una parte</span></label><label class="d"><input type="radio" name="st" id="st-debt" value="debt"><span>Queda debiendo</span></label></div></fieldset>
+ <div id="partbox" hidden><label>¿Cuánto paga ahora?<input id="spart" inputmode="decimal" placeholder="1.00"></label><p class="debt" id="srest" role="status"></p></div>
+ <div><label for="cli" id="clilab">Cliente (opcional si paga todo)</label><input id="cli" placeholder="Escribe el nombre" style="margin-top:4px"><div class="sug" id="sug"></div></div>
  <label>Fecha de compra<input type="date" id="sdate" required></label>
  <label>Nota (opcional)<input id="snote" maxlength="200"></label>
  <p class="err" id="serr" role="alert"></p><button class="main" id="ssave">Guardar venta</button></form></div></div>

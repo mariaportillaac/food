@@ -59,10 +59,14 @@ window.backend = (() => {
   const F = { d: 'day', v: 'amount', s: 'status', n: 'note', x: 'voided' };
   const save = {
     insert: (t, id, d) => after(t, sb.from('food_' + t).upsert({ id, ...d }, { onConflict: 'id', ignoreDuplicates: true })),
-    update: (t, id, d) => changed(t, sb.from('food_' + t).update(d).eq('id', id)),
+    update: (t, id, d) => changed(t, sb.from('food_' + t).update(d).in('id', [].concat(id))),
     business: d => changed('business', sb.from('food_business').update(d).eq('id', true)),
     product: (id, d) => after('products', sb.rpc('food_guardar_producto', { p_id: id, p_name: d.name, p_price: d.price, p_cost: d.cost, p_image: d.image ?? null })),
-    move: (id, e) => save.insert('moves', id, { kind: e.k, client_id: e.c || null, items: e.items || [], amount: e.v, status: e.k === 'v' ? e.s : null, day: e.d, method: e.m || '', note: e.n || '' }),
+    // Con pago parcial, la venta y su pago se guardan juntos: o quedan los dos o ninguno.
+    move: (id, e, part) => {
+      const row = (id, e) => ({ id, kind: e.k, client_id: e.c || null, items: e.items || [], amount: e.v, status: e.k === 'v' ? e.s : null, day: e.d, method: e.m || '', note: e.n || '' });
+      return after('moves', sb.from('food_moves').upsert([row(id, e), ...(part ? [row(id + 'p', { k: 'a', c: e.c, v: part, d: e.d })] : [])], { onConflict: 'id', ignoreDuplicates: true }));
+    },
     editMove: (id, ch) => save.update('moves', id, Object.fromEntries(Object.entries(ch).filter(([k]) => F[k]).map(([k, v]) => [F[k], v])))
   };
   // ---- fotos
