@@ -27,6 +27,14 @@ window.backend = (() => {
     onOut(f) { onOut = f }
   };
   const cover = async () => (await sb.rpc('food_portada')).data || {};
+  // Negocio de la sesión y estado de su suscripción. Si la base aún no los tiene, responde null.
+  const mine = async () => { const r = await sb.rpc('food_mi_negocio'); if (r.error?.code === 'PGRST202') return null; return ok(r) };
+  const platform = {
+    list: () => call('food_negocios'),
+    create: (p_negocio, p_name, p_username, p_clave, p_price, p_until) => call('food_crear_negocio', { p_negocio, p_name, p_username, p_clave, p_price, p_until }),
+    save: (p_biz, p_price, p_until, p_suspended, p_note, p_clave) => call('food_suscripcion', { p_biz, p_price, p_until, p_suspended, p_note, p_clave }),
+    pay: (p_biz, p_amount, p_day, p_until) => call('food_cobro', { p_biz, p_amount, p_day, p_until })
+  };
   const team = {
     async create(p_name, p_username, p_clave, p_role) { await call('food_crear_usuario', { p_name, p_username, p_clave, p_role }); await sync('users') },
     password: (p_id, p_clave) => call('food_cambiar_clave', { p_id, p_clave })
@@ -78,5 +86,5 @@ window.backend = (() => {
     remove(id) { fetch(url + '/functions/v1/food-fotos?id=' + encodeURIComponent(id), { method: 'DELETE', headers: { apikey: key, 'x-food-token': token } }).catch(() => {}) },
     url: id => url + '/storage/v1/object/public/food_fotos/' + id
   };
-  return { ready, auth, cover, team, watch, save, photos };
+  return { ready, auth, cover, mine, platform, team, watch, save, photos };
 })();

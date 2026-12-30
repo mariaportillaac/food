@@ -32,6 +32,10 @@ Deno.serve(async (req: Request) => {
   if (req.method === "DELETE") {
     const id = new URL(req.url).searchParams.get("id") ?? "";
     if (!/^[0-9a-f-]{36}$/.test(id)) return reply(400, { error: "Foto no válida." });
+    // Una foto que algún negocio todavía usa no se borra.
+    const [p, b] = await Promise.all([sb.from("food_products").select("id").eq("image", id).limit(1), sb.from("food_business").select("id").eq("logo", id).limit(1)]);
+    if (p.error || b.error) return reply(500, { error: "No se pudo comprobar la foto." });
+    if (p.data.length || b.data.length) return reply(409, { error: "Esa foto está en uso." });
     const { error } = await photos.remove([id]);
     return error ? reply(500, { error: "No se pudo borrar la foto." }) : reply(200, { ok: true });
   }

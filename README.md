@@ -11,3 +11,7 @@ Food tiene sus propios usuarios en `food_users`; no usa Supabase Auth, que es de
 
 ## Cuenta dueña
 Se activa en `/#activar` con un código de un solo uso. Si se pierde la contraseña, se genera otro código: se guarda su huella SHA-256 (en mayúsculas, sin guiones) en `food_private.codigos` y se vuelve a usar la misma pantalla.
+
+## Varios negocios
+
+Cada registro pertenece a un negocio (`biz`) y las reglas de la base impiden ver o cambiar los de otro. La cuenta principal (`food_users.platform`) crea negocios, controla su suscripción y registra sus pagos en Negocio.
