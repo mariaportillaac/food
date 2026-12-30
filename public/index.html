@@ -44,7 +44,7 @@ label{display:block;font-weight:600;font-size:15px}label>input,label>select,labe
 .ticket{background:var(--paper);padding:20px 18px 30px;filter:drop-shadow(0 3px 9px #0003);display:grid;gap:14px;clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),95% 100%,90% calc(100% - 10px),85% 100%,80% calc(100% - 10px),75% 100%,70% calc(100% - 10px),65% 100%,60% calc(100% - 10px),55% 100%,50% calc(100% - 10px),45% 100%,40% calc(100% - 10px),35% 100%,30% calc(100% - 10px),25% 100%,20% calc(100% - 10px),15% 100%,10% calc(100% - 10px),5% 100%,0 calc(100% - 10px));border:1px solid var(--line)}
 .item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding-block:10px;border-bottom:1px dashed var(--line)}.item>span{text-align:right;font-weight:700}
 .step{display:flex;align-items:center;gap:4px}.step button{width:44px;padding:0;font-size:22px}.step b{min-width:32px;text-align:center}.item label{display:flex;align-items:center;gap:8px;font-size:15px}.item label input{width:92px;margin:0}
-.tile{position:relative}.alert{padding:12px 14px;border-radius:12px;font-weight:600;background:#ffe08a;color:#2a1710}.alert.over{background:#bd1f10;color:#fff}.qty{position:absolute;top:8px;right:8px;min-width:34px;height:34px;padding:0 8px;border-radius:17px;display:grid;place-items:center;background:#bd1f10;color:#fff;font-weight:700}
+.tile{position:relative}.alert{padding:12px 14px;border-radius:12px;font-weight:600;background:#ffe08a;color:#2a1710}.alert.over{background:#bd1f10;color:#fff}.msg{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);padding:12px 14px;border-radius:12px;margin-top:8px}.qty{position:absolute;top:8px;right:8px;min-width:34px;height:34px;padding:0 8px;border-radius:17px;display:grid;place-items:center;background:#bd1f10;color:#fff;font-weight:700}
 .item input{text-align:right}
 .total{display:flex;justify-content:space-between;align-items:baseline;font:400 30px "Lilita One",Figtree,sans-serif}
 fieldset{border:0;padding:0;margin:0}legend{font-weight:600;font-size:15px;padding:0;margin-bottom:4px}
@@ -88,7 +88,7 @@ dialog{width:min(480px,calc(100vw - 24px));max-height:90dvh;overflow:auto;border
  <p class="alert" id="slim" role="alert" hidden></p>
  <p class="err" id="serr" role="alert"></p><button class="main" id="ssave">Guardar venta</button></form></div></div>
  <button class="main" id="jump" hidden></button></section>
-<section id="v-cuentas" hidden><div id="clist"><div class="row between"><h2>Cuentas de clientes</h2><button class="main" data-open="client">Agregar cliente</button></div>
+<section id="v-cuentas" hidden><div id="clist"><div class="row between"><h2>Cuentas de clientes</h2><div class="row"><button data-act="waall" id="waall" hidden>Cobrar por WhatsApp</button><button class="main" data-open="client">Agregar cliente</button></div></div>
  <div class="sum" id="csum"></div><div class="row"><input class="grow" style="width:auto" id="qcli" type="search" placeholder="Buscar cliente" aria-label="Buscar cliente"><select id="fcli" aria-label="Mostrar" style="width:auto"><option value="all">Todos</option><option value="debt">Solo con deuda</option><option value="off">Archivados</option></select></div><div class="list" id="crows"></div></div>
  <div id="cdet" hidden><button data-act="back">Volver a clientes</button><div class="hero" id="chero"></div>
  <div class="row"><label class="grow">Desde<input type="date" id="from"></label><label class="grow">Hasta<input type="date" id="to"></label></div><div class="list" id="srows"></div></div></section>
@@ -103,11 +103,13 @@ dialog{width:min(480px,calc(100vw - 24px));max-height:90dvh;overflow:auto;border
  <label>Teléfono<input id="b-phone" maxlength="30" inputmode="tel"></label><label>Dirección<input id="b-addr" maxlength="120"></label>
  <div class="two" style="gap:12px"><div><label for="b-cur">Moneda</label><input id="b-cur" maxlength="4" style="position:static;opacity:1;height:auto;margin-top:4px"></div><div><label for="b-cc">Código de país (WhatsApp)</label><input id="b-cc" maxlength="4" inputmode="numeric" style="position:static;opacity:1;height:auto;margin-top:4px"></div></div>
  <div id="limbox" hidden><label>Límite de deuda por cliente (opcional)<input id="b-lim" inputmode="decimal" placeholder="20.00"></label><p class="mute">Al vender verás un aviso cuando la deuda del cliente llegue al 80 % de este valor, y otro si lo supera. En la ficha de cada cliente puedes poner un límite distinto.</p></div>
+ <div id="bankbox" hidden><label>Cuenta bancaria para cobrar<textarea id="b-bank" maxlength="500" rows="5" placeholder="Banco, tipo y número de cuenta, titular y cédula"></textarea></label><p class="mute">Se incluye en los mensajes de WhatsApp de los clientes que deben.</p></div>
  <label>Mensaje al final del estado de cuenta<textarea id="b-foot" maxlength="200" rows="2"></textarea></label><p class="err" id="berr" role="alert"></p><button class="main">Guardar cambios</button></form>
  <div class="stackv"><div class="row between"><h3>Cuentas del equipo</h3><button data-open="account">Crear cuenta</button></div><div id="team"></div><h3 style="margin-top:16px">Respaldo</h3><p class="mute">Descarga todas las ventas y abonos en un archivo que abre en Excel.</p><button data-act="backup" id="bk">Descargar respaldo</button></div></div></section>
 </main>
 <nav id="nav" hidden aria-label="Secciones"></nav>
 <dialog id="dlg"><form id="dform" class="stackv" autocomplete="off"></form></dialog>
+<dialog id="wadlg" aria-labelledby="wah"><div class="stackv" id="wabody"></div></dialog>
 <dialog id="crop" aria-labelledby="croph"><div class="stackv"><h2 id="croph">Ajusta tu logo</h2><p class="mute">Arrastra la imagen y usa el tamaño para que quede bien dentro del círculo.</p><canvas id="cv" width="560" height="560" tabindex="0" aria-label="Logo dentro del círculo. Muévelo con las flechas."></canvas><label>Tamaño<input type="range" id="zoom" min="0" max="100" value="0"></label><div class="row"><button class="main grow" data-act="cropok">Usar este logo</button><button data-act="cropno">Cancelar</button></div></div></dialog>
 <div id="toast" role="status" hidden></div>
 <script src="vendor/supabase.js"></script>
